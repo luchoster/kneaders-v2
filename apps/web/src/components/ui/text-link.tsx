@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { SmartLink } from "./smart-link";
 
 /**
- * Underlined text link with an arrow that nudges on hover.
+ * Underlined text link with a chevron that nudges on hover.
  *
  * `stretched` makes the link cover its nearest `relative` ancestor, so a whole
  * card is clickable while the link keeps a short accessible name. Give that
@@ -34,7 +34,7 @@ export function TextLink({
           aria-hidden
           className="transition-transform duration-[250ms] group-hover/link:translate-x-[3px] group-hover/card:translate-x-[3px]"
         >
-          →
+          &gt;
         </span>
       )}
     </SmartLink>

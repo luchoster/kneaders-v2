@@ -20,14 +20,21 @@ import { TeamGrid } from "./team-grid";
 import { TicketFeature } from "./ticket-feature";
 import { ValuesGrid } from "./values-grid";
 
+/** Sections that carry the page's <h1>. */
+const heroTypes = new Set<string>(["promoCarousel", "menuHero", "pageHero"]);
+
 /** Renders a page's `sections[]` — one component per Sanity section object. */
 export function PageBuilder({ sections }: { sections: KeyedSection[] | null | undefined }) {
   if (!Array.isArray(sections)) return null;
+  // A full-bleed photo hero sits outside the rhythm: the surfaces alternate from the section after it.
+  const offset = sections[0]?._type === "promoCarousel" ? 1 : 0;
+  // The menu board supplies the page's <h1> when no hero does.
+  const hasHero = sections.some((s) => heroTypes.has(s._type));
   return (
     <>
       {sections.map((s, i) => {
-        // Sections alternate cream → white → cream; nothing sits on a colored field.
-        const surface: Surface = i % 2 ? "white" : "cream";
+        // Sections alternate cream → white → cream.
+        const surface: Surface = (i + offset) % 2 ? "white" : "cream";
         switch (s._type) {
           case "promoCarousel":
             return <PromoCarousel key={s._key} {...s} surface={surface} />;
@@ -44,7 +51,7 @@ export function PageBuilder({ sections }: { sections: KeyedSection[] | null | un
           case "menuHero":
             return <MenuHero key={s._key} {...s} surface={surface} />;
           case "menuBoard":
-            return <MenuBoard key={s._key} {...s} />;
+            return <MenuBoard key={s._key} {...s} pageTitle={hasHero ? undefined : "Menu"} />;
           case "ctaBand":
             return <CtaBand key={s._key} {...s} surface={surface} />;
           case "pageHero":

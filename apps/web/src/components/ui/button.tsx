@@ -2,53 +2,60 @@
 
 import type { ReactNode } from "react";
 import { Button as AriaButton, Link } from "react-aria-components";
+import type { Tone } from "@kneaders/content";
+import { toneInk } from "@/lib/tone";
 
 const base =
-  "inline-flex items-center justify-center gap-2.5 rounded-full border font-body font-medium tracking-[0.01em] whitespace-nowrap cursor-pointer transition-colors duration-[250ms]";
+  "inline-flex items-center justify-center gap-2.5 rounded-full border font-display font-bold uppercase tracking-[0.14em] whitespace-nowrap cursor-pointer transition-[background-color,border-color,filter] duration-[250ms]";
 
 const variants = {
-  /** Brick red — the one primary action in a view. */
-  primary: "border-transparent bg-k-accent text-k-bg hover:bg-k-accent-hover",
+  /** Sage — the default action ("Order now", "Join now"). */
+  primary: "border-transparent bg-k-sage text-white hover:bg-k-sage-hover",
   ink: "border-transparent bg-k-ink text-k-bg hover:bg-[#3a3334]",
   /** Hairline outline for secondary actions. */
   quiet: "border-k-line-strong bg-transparent text-k-ink hover:border-k-ink",
 } as const;
 
 const sizes = {
-  md: "px-[26px] py-3.5 text-[15px]",
-  sm: "px-[22px] py-[11px] text-sm",
+  md: "px-7 py-[15px] text-[13px]",
+  sm: "px-6 py-3 text-xs",
 } as const;
 
 export interface ButtonProps {
   href?: string;
   children: ReactNode;
   variant?: keyof typeof variants;
+  /** Fill the button with a brand tone (the hero's "Order this" follows its menu category). */
+  tone?: Tone;
   size?: keyof typeof sizes;
   className?: string;
   type?: "button" | "submit";
   onClick?: () => void;
 }
 
-/** Pill button; renders a link when given an `href`. */
+/** Pill button in serif caps; renders a link when given an `href`. */
 export function Button({
   href,
   children,
   variant = "primary",
+  tone,
   size = "md",
   className = "",
   type = "button",
   onClick,
 }: ButtonProps) {
-  const cls = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
+  // A toned button uses the AA-safe shade of the tone, so its small white label stays at 4.5:1.
+  const cls = `${base} ${tone ? "border-transparent text-white hover:brightness-90" : variants[variant]} ${sizes[size]} ${className}`;
+  const style = tone ? { backgroundColor: toneInk(tone) } : undefined;
   if (!href) {
     return (
-      <AriaButton type={type} onPress={onClick} className={cls}>
+      <AriaButton type={type} onPress={onClick} className={cls} style={style}>
         {children}
       </AriaButton>
     );
   }
   return (
-    <Link href={href} className={cls}>
+    <Link href={href} className={cls} style={style}>
       {children}
     </Link>
   );

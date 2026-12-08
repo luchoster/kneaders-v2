@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button as AriaButton, Dialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
-import type { Cta, Keyed, MenuItem, PortableTextBlock } from "@kneaders/content";
+import type { Cta, Keyed, MenuItem, PortableTextBlock, Tone } from "@kneaders/content";
 import { formatPrice } from "@/lib/format";
+import { toneFill, toneInk } from "@/lib/tone";
 import { Button } from "../ui/button";
 import { Eyebrow } from "../ui/eyebrow";
 import { Photo } from "../ui/photo";
 import { RichText } from "../ui/rich-text";
-import { TextLink } from "../ui/text-link";
 
 /** The description as one run of plain text, for the clamped preview on the card. */
 const plainText = (blocks?: PortableTextBlock[] | null) =>
@@ -39,19 +39,24 @@ const facts = (item: MenuItem) =>
   [item.calories != null ? `${item.calories} cal` : null, ...(item.allergens ?? [])].filter(Boolean).join(" · ");
 
 /**
- * Menu item card: vertical 4:5 photo, name, price, and the description clamped to three
- * lines. When the description runs longer, a quiet "More" at the end of the
- * third line (and a click anywhere on the card) opens the item's details sheet.
+ * Menu item card: vertical 4:5 photo, the name in its category color, and the
+ * description clamped to three lines with a "More" at the end when it runs
+ * longer. The name is the card's one button: it (and a click anywhere on the
+ * card) opens the item's details sheet, which holds the full description and
+ * the order button.
  */
 export function MenuItemCard({
   item,
   category,
+  tone,
   orderCta,
   eager,
 }: {
   item: Keyed<MenuItem>;
   /** Category title, shown as the eyebrow on the details sheet. */
   category: string;
+  /** Category color. */
+  tone: Tone;
   orderCta?: Cta;
   eager?: boolean;
 }) {
@@ -60,45 +65,48 @@ export function MenuItemCard({
   const meta = facts(item);
   const pairs = item.pairsWith?.filter(Boolean) ?? [];
   return (
-    <div className="group/card relative flex flex-col gap-4">
-      {/* The name below identifies the dish, so the photo is decorative. */}
-      <Photo
-        media={item.image}
-        alt=""
-        ratio="4/5"
-        eager={eager}
-        sizes="(min-width: 1600px) 370px, (min-width: 1360px) 25vw, (min-width: 1024px) 31vw, 47vw"
-      />
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="type-h4 max-sm:text-[17px]">{item.name}</h3>
-        {item.price != null && <span className="type-price text-base">{formatPrice(item.price)}</span>}
-      </div>
-      {text && (
-        // The paragraph and "More" share one grid cell, so "More" sits over the end of the last line.
-        <div className="-mt-1.5 grid">
-          <p ref={clampRef} className="type-small col-start-1 row-start-1 line-clamp-3">
-            {text}
-          </p>
-          {clipped && (
-            <DialogTrigger>
-              <AriaButton className="col-start-1 row-start-1 cursor-pointer self-end justify-self-end bg-[linear-gradient(to_right,transparent,var(--color-k-bg)_2rem)] pl-9 font-body text-sm leading-[1.55] font-medium text-k-ink underline decoration-1 underline-offset-[3px] transition-colors duration-200 after:absolute after:inset-0 after:content-[''] hover:text-k-accent group-hover/card:text-k-accent">
-                More<span className="sr-only"> about {item.name}</span>
-              </AriaButton>
-              <ItemSheet item={item} category={category} orderCta={orderCta} />
-            </DialogTrigger>
-          )}
+    <DialogTrigger>
+      <div className="group/card relative flex flex-col gap-3">
+        {/* The name below identifies the dish, so the photo is decorative. */}
+        <Photo
+          media={item.image}
+          alt=""
+          ratio="4/5"
+          eager={eager}
+          sizes="(min-width: 1600px) 400px, (min-width: 1024px) 26vw, 47vw"
+        />
+        <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          {/* 19px bold counts as large text, so the full-strength category color meets 3:1. */}
+          <h3 className="font-display text-[19px] leading-[1.25] font-bold" style={{ color: toneFill(tone) }}>
+            <AriaButton className="cursor-pointer text-left after:absolute after:inset-0 after:content-['']">
+              {item.name}
+              <span className="sr-only">: details</span>
+            </AriaButton>
+          </h3>
+          {item.price != null && <span className="type-price text-base">{formatPrice(item.price)}</span>}
         </div>
-      )}
-      {meta && <span className="type-meta text-xs lowercase">{meta}</span>}
-      {pairs.length > 0 && <span className="type-meta text-xs">Pairs with {pairs.join(", ")}</span>}
-      {orderCta && (
-        // Sits above the card-wide "More" target so it stays its own link.
-        <TextLink href={item.orderUrl || orderCta.href} className="relative z-[1] mt-1 self-start text-sm">
-          {orderCta.label}
-          <span className="sr-only">: {item.name}</span>
-        </TextLink>
-      )}
-    </div>
+        {text && (
+          // The paragraph and "More" share one grid cell, so "More" sits over the end of the last line.
+          <div className="grid">
+            <p ref={clampRef} className="type-small col-start-1 row-start-1 line-clamp-3 text-[13.5px] text-k-ink">
+              {text}
+            </p>
+            {clipped && (
+              // Decorative: the name button already opens the same sheet.
+              <span
+                aria-hidden
+                className="col-start-1 row-start-1 self-end justify-self-end bg-[linear-gradient(to_right,transparent,var(--k-surface,var(--color-k-bg))_2rem)] pl-9 font-body text-[13.5px] leading-[1.55] text-k-ink underline decoration-1 underline-offset-[3px] transition-colors duration-200 group-hover/card:text-k-accent"
+              >
+                More
+              </span>
+            )}
+          </div>
+        )}
+        {meta && <span className="type-meta text-xs lowercase">{meta}</span>}
+        {pairs.length > 0 && <span className="type-meta text-xs">Pairs with {pairs.join(", ")}</span>}
+      </div>
+      <ItemSheet item={item} category={category} tone={tone} orderCta={orderCta} />
+    </DialogTrigger>
   );
 }
 
@@ -108,7 +116,17 @@ export function MenuItemCard({
  * React Aria traps and restores focus, locks page scroll, and closes on Escape
  * or a click outside.
  */
-function ItemSheet({ item, category, orderCta }: { item: Keyed<MenuItem>; category: string; orderCta?: Cta }) {
+function ItemSheet({
+  item,
+  category,
+  tone,
+  orderCta,
+}: {
+  item: Keyed<MenuItem>;
+  category: string;
+  tone: Tone;
+  orderCta?: Cta;
+}) {
   const meta = facts(item);
   const pairs = item.pairsWith?.filter(Boolean) ?? [];
   return (
@@ -133,7 +151,9 @@ function ItemSheet({ item, category, orderCta }: { item: Keyed<MenuItem>; catego
                 </div>
               </div>
               <div className="flex flex-col gap-5 px-(--k-gutter) pt-8 pb-10 md:overflow-y-auto md:px-12 md:py-14">
-                <Eyebrow>{category}</Eyebrow>
+                <Eyebrow className="font-semibold" style={{ color: toneInk(tone) }}>
+                  {category}
+                </Eyebrow>
                 <div className="flex items-baseline justify-between gap-6">
                   <Heading slot="title" className="type-h2-sm">
                     {item.name}
@@ -145,14 +165,14 @@ function ItemSheet({ item, category, orderCta }: { item: Keyed<MenuItem>; catego
                 {meta && <p className="type-meta lowercase">{meta}</p>}
                 {pairs.length > 0 && <p className="type-meta">Pairs with {pairs.join(", ")}</p>}
                 {orderCta && (
-                  <Button href={item.orderUrl || orderCta.href} className="mt-2 self-start">
+                  <Button href={item.orderUrl || orderCta.href} tone={tone} className="mt-2 self-start">
                     {orderCta.label}
                   </Button>
                 )}
               </div>
               <AriaButton
                 onPress={close}
-                className="absolute top-4 right-4 cursor-pointer rounded-full border border-k-line-strong bg-k-bg px-4 py-[7px] font-body text-[13px] font-medium text-k-ink transition-colors duration-[250ms] hover:border-k-ink"
+                className="absolute top-4 right-4 cursor-pointer rounded-full border border-k-line-strong bg-k-bg px-4 py-[7px] font-display text-xs font-bold tracking-[0.14em] text-k-ink uppercase transition-colors duration-[250ms] hover:border-k-ink"
               >
                 Close
               </AriaButton>

@@ -56,6 +56,13 @@ export const barlowCondensed = localFont({
   display: "swap",
 });
 
-export const fontVariables = [archer, arvo, barlow, barlowCondensed]
+/** Amnesia Distressed — the style guide's stamp face, used only for filled tags. */
+export const amnesia = localFont({
+  src: [{ path: "../fonts/Amnesia-Distressed.otf", weight: "400", style: "normal" }],
+  variable: "--font-amnesia",
+  display: "swap",
+});
+
+export const fontVariables = [archer, arvo, barlow, barlowCondensed, amnesia]
   .map((f) => f.variable)
   .join(" ");

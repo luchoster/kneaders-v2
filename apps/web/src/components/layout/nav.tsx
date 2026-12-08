@@ -41,15 +41,15 @@ export function Nav({ settings, active }: { settings: SiteSettings; active?: str
       }`}
     >
       <Container className="flex h-(--k-header-h) items-center justify-between gap-6">
-        <Wordmark />
-        <nav className="hidden items-center gap-9 md:flex" aria-label="Primary">
+        <Wordmark height={56} />
+        <nav className="hidden items-center gap-10 md:flex" aria-label="Primary">
           {navLinks.map((l) => (
             <Link key={l._key} href={l.href} aria-current={active === l.key ? "page" : undefined} className="nav-link">
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-5 md:flex">
           {rewardsLink && (
             <Link href={rewardsLink.href} className="nav-link">
               {rewardsLink.label}
@@ -61,7 +61,7 @@ export function Nav({ settings, active }: { settings: SiteSettings; active?: str
         </div>
         <AriaButton
           ref={toggleRef}
-          className="inline-flex cursor-pointer items-center rounded-full border border-k-line-strong px-4 py-[9px] font-body text-sm font-medium text-k-ink transition-colors duration-[250ms] hover:border-k-ink md:hidden"
+          className="inline-flex cursor-pointer items-center rounded-full border border-k-line-strong px-4 py-[9px] font-display text-xs font-bold tracking-[0.14em] text-k-ink uppercase transition-colors duration-[250ms] hover:border-k-ink md:hidden"
           onPress={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-controls="mobile-menu"
