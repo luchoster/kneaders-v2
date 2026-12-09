@@ -7,6 +7,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Kneaders Bakery & Café", template: "%s — Kneaders Bakery & Café" },
   description: "Hearth-baked breads, sandwiches, soups, and pastries — baked at dawn since 1997.",
+  // Set once in the root layout, so every page gets the same browser-tab icon.
+  icons: { icon: [{ url: "/favicon.png", type: "image/png", sizes: "16x16" }] },
 };
 
 /** Scroll reveals start hidden and are shown by script, so without JavaScript they must be visible. */

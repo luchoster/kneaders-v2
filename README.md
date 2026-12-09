@@ -7,7 +7,6 @@ pnpm + Turborepo monorepo:
 | `apps/web` | Next.js 16 (App Router) + Tailwind CSS v4 + Motion — the public site |
 | `apps/studio` | Sanity Studio v6 — content editing |
 | `packages/content` | Shared brand palette, content types, and seed content |
-| `design/` | Original design handoff (HTML prototypes, `design.md`, brand fonts) |
 
 ## Getting started
 
