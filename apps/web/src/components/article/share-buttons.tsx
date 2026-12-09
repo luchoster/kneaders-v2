@@ -6,7 +6,7 @@ import type { SocialNetwork } from "@kneaders/content";
 import { socialGlyphs } from "../ui/social-icons";
 
 const btn =
-  "cursor-pointer rounded-full border border-k-line-strong bg-transparent px-3.5 py-1.5 font-body text-[13px] font-medium text-k-ink transition-colors duration-[250ms] hover:border-k-ink";
+  "hit-area relative [--hit-y:6px] cursor-pointer rounded-full border border-k-line-strong bg-transparent px-3.5 py-1.5 font-body text-[13px] font-medium text-k-ink transition-colors duration-[250ms] hover:border-k-ink";
 
 const iconBtn =
   "flex size-10 cursor-pointer items-center justify-center rounded-full border border-k-line-strong bg-transparent text-k-ink transition-colors duration-[250ms] hover:border-k-ink hover:bg-k-ink hover:text-k-bg";

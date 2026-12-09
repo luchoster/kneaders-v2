@@ -436,3 +436,13 @@
     display: none;
   }
 }
+
+/* Enlarges the pointer/touch target without changing the rendered box (WCAG 2.5.8, Lighthouse tap
+   targets). The element must be positioned; set --hit-y / --hit-x to extend each side. */
+@utility hit-area {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--hit-y, 8px)) calc(-1 * var(--hit-x, 0px));
+  }
+}
