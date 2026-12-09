@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Chevron } from "./chevron";
 import { SmartLink } from "./smart-link";
 
 /**
@@ -30,12 +31,7 @@ export function TextLink({
     >
       {children}
       {arrow && (
-        <span
-          aria-hidden
-          className="transition-transform duration-[250ms] group-hover/link:translate-x-[3px] group-hover/card:translate-x-[3px]"
-        >
-          &gt;
-        </span>
+        <Chevron className="transition-transform duration-[250ms] group-hover/link:translate-x-[3px] group-hover/card:translate-x-[3px]" />
       )}
     </SmartLink>
   );

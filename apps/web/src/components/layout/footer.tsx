@@ -29,7 +29,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 <ul className="flex flex-col gap-3">
                   {col.links.map((l) => (
                     <li key={l._key}>
-                      <SmartLink href={l.href} className="nav-link">
+                      <SmartLink href={l.href} newTab={l.newTab} className="nav-link">
                         {l.label}
                       </SmartLink>
                     </li>
@@ -43,7 +43,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           <span className="type-meta">{f.copyright}</span>
           <div className="type-meta flex flex-wrap gap-6">
             {f.legalLinks.map((l) => (
-              <SmartLink key={l._key} href={l.href} className="transition-colors duration-200 hover:text-k-ink">
+              <SmartLink key={l._key} href={l.href} newTab={l.newTab} className="transition-colors duration-200 hover:text-k-ink">
                 {l.label}
               </SmartLink>
             ))}

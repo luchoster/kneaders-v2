@@ -20,6 +20,9 @@ export const menuBoard = defineType({
       name: "orderCta",
       title: "Order button (in item details)",
       type: "cta",
+      description:
+        "The button at the bottom of every item's details window, e.g. “Order Now” → your ordering site. An item with its own order link keeps this label but goes to its own link.",
+      validation: (rule) => rule.required().warning("Without this, items that have no order link of their own show no order button."),
     }),
   ],
   preview: {

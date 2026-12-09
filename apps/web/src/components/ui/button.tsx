@@ -23,6 +23,8 @@ const sizes = {
 
 export interface ButtonProps {
   href?: string;
+  /** With `href`: open in a new tab; screen readers are told so. */
+  newTab?: boolean | null;
   children: ReactNode;
   variant?: keyof typeof variants;
   /** Fill the button with a brand tone (the hero's "Order this" follows its menu category). */
@@ -36,6 +38,7 @@ export interface ButtonProps {
 /** Pill button in serif caps; renders a link when given an `href`. */
 export function Button({
   href,
+  newTab,
   children,
   variant = "primary",
   tone,
@@ -55,8 +58,14 @@ export function Button({
     );
   }
   return (
-    <Link href={href} className={cls} style={style}>
+    <Link
+      href={href}
+      className={cls}
+      style={style}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
       {children}
+      {newTab && <span className="sr-only"> (opens in a new tab)</span>}
     </Link>
   );
 }

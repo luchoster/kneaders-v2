@@ -11,3 +11,4 @@ next-env.d.ts
 apps/studio/seed/*.ndjson
 .DS_Store
 scripts/wp-menu/data/preview.json
+apps/studio/scripts/wp-blog/data/preview.json

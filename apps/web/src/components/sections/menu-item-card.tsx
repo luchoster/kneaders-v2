@@ -129,6 +129,8 @@ function ItemSheet({
 }) {
   const meta = facts(item);
   const pairs = item.pairsWith?.filter(Boolean) ?? [];
+  // The item's own order link wins; otherwise the menu board's order button link.
+  const orderHref = item.orderUrl || orderCta?.href;
   return (
     <ModalOverlay
       isDismissable
@@ -164,9 +166,9 @@ function ItemSheet({
                 <RichText value={item.description} className="type-body" />
                 {meta && <p className="type-meta lowercase">{meta}</p>}
                 {pairs.length > 0 && <p className="type-meta">Pairs with {pairs.join(", ")}</p>}
-                {orderCta && (
-                  <Button href={item.orderUrl || orderCta.href} tone={tone} className="mt-2 self-start">
-                    {orderCta.label}
+                {orderHref && (
+                  <Button href={orderHref} tone={tone} className="mt-2 self-start">
+                    {orderCta?.label || "Order now"}
                   </Button>
                 )}
               </div>

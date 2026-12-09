@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { Media } from "@kneaders/content";
-import { mediaFocus, mediaSrc } from "@/lib/media";
+import { isSanityImage, mediaFocus, mediaSrc, sanityLoader } from "@/lib/media";
 
 /** The fixed aspect ratios from the v3 brief. */
 const ratios = {
@@ -56,6 +56,7 @@ export function Photo({
       ) : (
         <Image
           src={src}
+          loader={isSanityImage(src) ? sanityLoader : undefined}
           alt={label}
           fill
           sizes={sizes}

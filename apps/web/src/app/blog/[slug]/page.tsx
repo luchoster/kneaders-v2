@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Article } from "@/components/article/article";
 import { SiteShell } from "@/components/layout/site-shell";
 import { JsonLd } from "@/components/ui/json-ld";
-import { getPost, getPostSlugs, getSettings } from "@/lib/sanity/fetch";
+import { getBlogIndex, getPost, getPostSlugs, getSettings } from "@/lib/sanity/fetch";
 import { articleJsonLd } from "@/lib/structured-data";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,12 +18,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ArticlePage({ params }: Props) {
-  const [post, settings] = await Promise.all([getPost((await params).slug), getSettings()]);
+  const [post, settings, index] = await Promise.all([getPost((await params).slug), getSettings(), getBlogIndex()]);
   if (!post) notFound();
   return (
-    <SiteShell active="journal">
+    <SiteShell active={index?.navKey}>
       <JsonLd data={articleJsonLd(post, settings)} />
-      <Article post={post} />
+      <Article post={post} indexPath={index?.path} />
     </SiteShell>
   );
 }

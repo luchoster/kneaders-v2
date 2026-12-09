@@ -11,7 +11,9 @@
     "seed:export": "sanity exec scripts/export-seed.ts",
     "seed:import": "pnpm seed:export && sanity dataset import seed/seed.ndjson production --replace",
     "menu:fetch": "sanity exec scripts/wp-menu/fetch.ts",
-    "menu:import": "sanity exec scripts/wp-menu/import.ts --with-user-token"
+    "menu:import": "sanity exec scripts/wp-menu/import.ts --with-user-token",
+    "blog:fetch": "sanity exec scripts/wp-blog/fetch.ts",
+    "blog:import": "sanity exec scripts/wp-blog/import.ts --with-user-token"
   },
   "dependencies": {
     "@kneaders/content": "workspace:*",
@@ -25,6 +27,7 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.0",
+    "node-html-parser": "7.1.0",
     "typescript": "^5.9.3"
   }
 }

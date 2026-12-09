@@ -18,11 +18,13 @@ export async function renderPage(slug: string) {
     if (slug === "home") return <SiteShell active="home">{null}</SiteShell>;
     notFound();
   }
-  const menuCategories = page.sections.flatMap((s) => (s._type === "menuBoard" ? (s.categories ?? []) : []));
+  // A page saved before any section was added has no `sections` at all.
+  const sections = page.sections ?? [];
+  const menuCategories = sections.flatMap((s) => (s._type === "menuBoard" ? (s.categories ?? []) : []));
   return (
     <SiteShell active={page.navKey}>
       <JsonLd data={menuJsonLd(menuCategories, slug === "home" ? "/" : `/${slug}`, settings)} />
-      <PageBuilder sections={page.sections} />
+      <PageBuilder sections={sections} />
     </SiteShell>
   );
 }

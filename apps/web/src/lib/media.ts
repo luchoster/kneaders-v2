@@ -29,3 +29,20 @@ export function mediaFocus(media: Media | null | undefined): string | undefined 
   if (width <= 0 || height <= 0) return undefined;
   return `${pct((hotspot.x - crop.left) / width)} ${pct((hotspot.y - crop.top) / height)}`;
 }
+
+export const isSanityImage = (src: string) => src.startsWith("https://cdn.sanity.io/");
+
+/**
+ * `next/image` loader for Sanity assets: each size comes straight from
+ * Sanity's image CDN (resized, in WebP/AVIF where supported) instead of being
+ * re-processed by the site's own image optimizer. Under heavy traffic that
+ * keeps image work, and its cost, off the web server entirely.
+ */
+export function sanityLoader({ src, width, quality }: { src: string; width: number; quality?: number }): string {
+  const url = new URL(src);
+  url.searchParams.set("w", String(width));
+  url.searchParams.set("fit", "max");
+  url.searchParams.set("auto", "format");
+  url.searchParams.set("q", String(quality ?? 75));
+  return url.toString();
+}

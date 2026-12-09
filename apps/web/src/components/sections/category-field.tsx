@@ -1,3 +1,4 @@
+import { Chevron } from "../ui/chevron";
 import { categoryTone, type CategoryFieldSection, type Keyed } from "@kneaders/content";
 import { toneFill } from "@/lib/tone";
 import { Container } from "../ui/container";
@@ -73,9 +74,7 @@ export function CategoryField({ tiles, tagline, cta, surface }: Keyed<CategoryFi
                 className="type-caps absolute inset-0 flex items-end gap-2 px-4 pb-5 text-[13px]! text-white focus-visible:shadow-[inset_0_0_0_6px_var(--color-k-ink)] focus-visible:outline-white focus-visible:-outline-offset-4 sm:text-[17px]!"
               >
                 {c.label}
-                <span aria-hidden className="transition-transform duration-[250ms] group-hover/card:translate-x-[3px]">
-                  &gt;
-                </span>
+                <Chevron className="mb-[0.22em] transition-transform duration-[250ms] group-hover/card:translate-x-[3px]" />
               </SmartLink>
             </Reveal>
           ))}

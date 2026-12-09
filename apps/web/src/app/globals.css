@@ -95,10 +95,15 @@
 
   /* "Skip to main content" — hidden until it receives keyboard focus. */
   .skip-link {
+    /* Hidden by clipping, not by moving it off-screen: Next scrolls to a page's
+       first element after navigation, and an element parked above the viewport
+       makes it land a few pixels down, hiding the top bar. */
     position: absolute;
     left: 8px;
-    top: -100px;
+    top: 0;
     z-index: 100;
+    clip-path: inset(50%);
+    white-space: nowrap;
     padding: 11px 22px;
     border-radius: 9999px;
     background: var(--color-k-ink);
@@ -109,6 +114,7 @@
   }
   .skip-link:focus {
     top: 8px;
+    clip-path: none;
   }
   main:focus {
     outline: none;
