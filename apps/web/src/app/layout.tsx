@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Kneaders Bakery & Café", template: "%s — Kneaders Bakery & Café" },
   description,
+  // Set once in the root layout, so every page gets the same browser-tab icon.
+  icons: { icon: [{ url: "/favicon.png", type: "image/png", sizes: "16x16" }] },
   openGraph: {
     type: "website",
     siteName: "Kneaders Bakery & Café",
@@ -28,11 +30,19 @@ export const metadata: Metadata = {
   },
 };
 
+/** Scroll reveals start hidden and are shown by script, so without JavaScript they must be visible. */
+const noScriptStyles = ".reveal{opacity:1!important;transform:none!important}";
+
 export default function RootLayout({ children }: { children: ReactNode }) {
-  // Hero plates are served straight from Sanity's CDN; open the connection before the HTML finishes parsing.
+  // Photos are served straight from Sanity's CDN; open the connection before the HTML finishes parsing.
   preconnect("https://cdn.sanity.io");
   return (
     <html lang="en" className={fontVariables}>
+      <head>
+        <noscript>
+          <style dangerouslySetInnerHTML={{ __html: noScriptStyles }} />
+        </noscript>
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

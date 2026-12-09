@@ -58,21 +58,48 @@ export const siteSettings = defineType({
     { name: "footer", title: "Footer" },
     { name: "business", title: "Business info" },
   ],
+  fieldsets: [
+    {
+      name: "topStrip",
+      title: "Top strip — the green bar at the very top of every page",
+      options: { collapsible: true, collapsed: false },
+    },
+    {
+      name: "mainHeader",
+      title: "Main header — the row with the logo",
+      options: { collapsible: true, collapsed: false },
+    },
+  ],
   fields: [
     defineField({ name: "title", type: "string", group: "header" }),
     defineField({ name: "description", type: "text", rows: 2, group: "header" }),
     defineField({
       name: "announcements",
-      title: "Top-bar announcements",
+      title: "Announcement text",
       type: "array",
       group: "header",
+      fieldset: "topStrip",
+      description:
+        "The short messages in the middle of the green strip. Phones and tablets show the first; wide screens show the first two.",
       of: [defineArrayMember({ type: "string" })],
     }),
     defineField({
-      name: "navLinks",
-      title: "Primary navigation",
+      name: "topBarLinks",
+      title: "Links & buttons (right side of the strip)",
       type: "array",
       group: "header",
+      fieldset: "topStrip",
+      description:
+        "Shown left to right in this order; leave it empty to show none. Anything can go here — Online Shop, Contact, Order Now. Choose “Button” to make one stand out as a pill. On phones only the buttons stay in the strip; text links move into the menu. Keep it to two or three so they fit.",
+      of: [defineArrayMember({ type: "headerLink" })],
+    }),
+    defineField({
+      name: "navLinks",
+      title: "Navigation (the page links in the middle)",
+      type: "array",
+      group: "header",
+      fieldset: "mainHeader",
+      description: "The main menu, e.g. Menu, Catering, Our Story, Blog & Recipes. Also listed first in the phone menu.",
       of: [
         defineArrayMember({
           name: "navLink",
@@ -84,6 +111,71 @@ export const siteSettings = defineType({
           preview: menuLinkPreview,
         }),
       ],
+    }),
+    defineField({
+      name: "headerLinks",
+      title: "Links & buttons (right of the navigation)",
+      type: "array",
+      group: "header",
+      fieldset: "mainHeader",
+      description:
+        "Shown left to right in this order; leave it empty to show none. Anything can go here — Rewards, Order Now, Online Shop. Choose “Button” for the main action. To swap two items between this row and the top strip, add each to the other list.",
+      of: [defineArrayMember({ type: "headerLink" })],
+    }),
+    defineField({
+      name: "socialLinks",
+      title: "Social media icons (far right of the strip)",
+      type: "array",
+      group: "header",
+      fieldset: "topStrip",
+      description: "Each one appears as its logo at the right end of the green strip, after the links and buttons.",
+      of: [
+        defineArrayMember({
+          name: "socialProfile",
+          title: "Social profile",
+          type: "object",
+          fields: [
+            defineField({
+              name: "network",
+              type: "string",
+              options: {
+                list: [
+                  { title: "Instagram", value: "instagram" },
+                  { title: "TikTok", value: "tiktok" },
+                  { title: "Facebook", value: "facebook" },
+                  { title: "YouTube", value: "youtube" },
+                  { title: "Pinterest", value: "pinterest" },
+                  { title: "X (Twitter)", value: "x" },
+                ],
+              },
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: "url",
+              title: "Profile URL",
+              type: "url",
+              validation: (rule) => rule.required().uri({ scheme: ["http", "https"] }),
+            }),
+          ],
+          preview: { select: { title: "network", subtitle: "url" } },
+        }),
+      ],
+    }),
+    defineField({
+      name: "rewardsLink",
+      title: "Rewards link (old)",
+      type: "menuLink",
+      group: "header",
+      deprecated: { reason: "Replaced by “Links & buttons (right of the navigation)”. No longer shown on the site." },
+      hidden: true,
+    }),
+    defineField({
+      name: "orderCta",
+      title: "Order button (old)",
+      type: "menuLink",
+      group: "header",
+      deprecated: { reason: "Replaced by “Links & buttons (right of the navigation)”. No longer shown on the site." },
+      hidden: true,
     }),
     defineField({
       name: "business",
@@ -139,8 +231,7 @@ export const siteSettings = defineType({
         }),
       ],
     }),
-    defineField({ name: "rewardsLink", title: "Rewards link", type: "menuLink", group: "header" }),
-    defineField({ name: "orderCta", title: "Order button", type: "menuLink", group: "header" }),
+
     defineField({
       name: "footer",
       type: "object",

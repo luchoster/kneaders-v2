@@ -3,69 +3,69 @@
 import type { ReactNode } from "react";
 import { Button as AriaButton, Link } from "react-aria-components";
 import type { Tone } from "@kneaders/content";
-import { hex, toneVars } from "@/lib/tones";
+import { toneInk } from "@/lib/tone";
 
 const base =
-  "hit-area relative inline-flex items-center gap-2 px-5 py-3 rounded-full font-display font-bold text-[13px] leading-normal tracking-[0.04em] uppercase whitespace-nowrap cursor-pointer transition-[transform,background-color,color,border-color] duration-200 [--hit-y:2px]";
+  "inline-flex items-center justify-center gap-2.5 rounded-full border font-display font-bold uppercase tracking-[0.14em] whitespace-nowrap cursor-pointer transition-[background-color,border-color,filter] duration-[250ms]";
 
 const variants = {
-  /** Brand-colored pill (colors come from props). */
-  solid: "bg-(--btn-bg) text-(--btn-fg) hover:text-(--btn-fg)",
-  /** `.hl-btn-ghost` — 1px outline that fills on hover. */
-  outline:
-    "border border-(--btn-fg) bg-transparent text-(--btn-fg) hover:bg-(--btn-fg) hover:text-(--btn-bg)",
-  /** `.hl-btn-primary` — nav "Order Now". */
-  primary: "bg-k-black text-k-bg hover:bg-k-brown hover:text-k-bg",
+  /** Sage — the default action ("Order now", "Join now"). */
+  primary: "border-transparent bg-k-sage text-white hover:bg-k-sage-hover",
+  ink: "border-transparent bg-k-ink text-k-bg hover:bg-[#3a3334]",
+  /** Hairline outline for secondary actions. */
+  quiet: "border-k-line-strong bg-transparent text-k-ink hover:border-k-ink",
+} as const;
+
+const sizes = {
+  md: "px-7 py-[15px] text-[13px]",
+  sm: "px-6 py-3 text-xs",
 } as const;
 
 export interface ButtonProps {
   href?: string;
+  /** With `href`: open in a new tab; screen readers are told so. */
+  newTab?: boolean | null;
   children: ReactNode;
   variant?: keyof typeof variants;
-  /** Background (solid) — or the hover fill text color (outline). */
+  /** Fill the button with a brand tone (the hero's "Order this" follows its menu category). */
   tone?: Tone;
-  /** Text color (solid) — or the outline color (outline). */
-  ink?: Tone;
-  arrow?: boolean;
+  size?: keyof typeof sizes;
   className?: string;
   type?: "button" | "submit";
   onClick?: () => void;
 }
 
+/** Pill button in serif caps; renders a link when given an `href`. */
 export function Button({
   href,
+  newTab,
   children,
-  variant = "solid",
+  variant = "primary",
   tone,
-  ink,
-  arrow,
+  size = "md",
   className = "",
   type = "button",
   onClick,
 }: ButtonProps) {
-  const style =
-    variant === "outline"
-      ? toneVars({ "btn-fg": hex(ink, "black"), "btn-bg": hex(tone, "cream") })
-      : variant === "solid"
-        ? toneVars({ "btn-bg": hex(tone, "black"), "btn-fg": hex(ink, "tan") })
-        : undefined;
-  const cls = `${base} ${variants[variant]} ${className}`;
-  const content = (
-    <>
-      {children}
-      {arrow && <span aria-hidden>→</span>}
-    </>
-  );
+  // A toned button uses the AA-safe shade of the tone, so its small white label stays at 4.5:1.
+  const cls = `${base} ${tone ? "border-transparent text-white hover:brightness-90" : variants[variant]} ${sizes[size]} ${className}`;
+  const style = tone ? { backgroundColor: toneInk(tone) } : undefined;
   if (!href) {
     return (
       <AriaButton type={type} onPress={onClick} className={cls} style={style}>
-        {content}
+        {children}
       </AriaButton>
     );
   }
   return (
-    <Link href={href} className={cls} style={style}>
-      {content}
+    <Link
+      href={href}
+      className={cls}
+      style={style}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
+      {children}
+      {newTab && <span className="sr-only"> (opens in a new tab)</span>}
     </Link>
   );
 }

@@ -94,7 +94,7 @@ export function siteJsonLd(settings: SiteSettings): Node | null {
 export function articleJsonLd(post: PostDetail, settings: SiteSettings): Node | null {
   const business = settings.business;
   if (!business?.url) return null;
-  const url = `${origin(business)}/journal/${post.slug}`;
+  const url = `${origin(business)}/blog/${post.slug}`;
   return clean({
     "@context": "https://schema.org",
     "@type": "BlogPosting",

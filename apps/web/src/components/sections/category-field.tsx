@@ -1,45 +1,85 @@
-import { categoryTone, palette, type CategoryFieldSection, type Keyed } from "@kneaders/content";
-import { Button } from "../ui/button";
+import { Chevron } from "../ui/chevron";
+import { categoryTone, type CategoryFieldSection, type Keyed } from "@kneaders/content";
+import { toneFill } from "@/lib/tone";
 import { Container } from "../ui/container";
-import { Lift } from "../ui/lift";
-import { Plate } from "../ui/plate";
+import { Photo } from "../ui/photo";
+import { Reveal } from "../ui/reveal";
+import { Section, type Surface } from "../ui/section";
+import { SmartLink } from "../ui/smart-link";
+import { TextLink } from "../ui/text-link";
 
-/** Home 03 — full-bleed sage field of squircle category plates in style-guide colors. */
-export function CategoryField({ tiles, tagline, cta }: Keyed<CategoryFieldSection>) {
+/**
+ * The tagline as the design sets it: a gold banner line and a condensed line
+ * beneath. The CMS stores one sentence, so it is split at its first comma
+ * ("Scratch-made artisan breads, baked in Italian hearthstone ovens.").
+ */
+function splitTagline(tagline: string) {
+  const at = tagline.indexOf(",");
+  if (at < 0) return { lead: tagline.replace(/\.$/, ""), rest: "" };
+  return { lead: tagline.slice(0, at).trim(), rest: tagline.slice(at + 1).trim().replace(/\.$/, "") };
+}
+
+/**
+ * Explore the menu — the banner heading over portrait photo tiles, one per
+ * menu category. Each tile carries its category's color down the left edge and
+ * its name over the foot of the photo.
+ */
+export function CategoryField({ tiles, tagline, cta, surface }: Keyed<CategoryFieldSection> & { surface?: Surface }) {
+  const heading = tagline ? splitTagline(tagline) : null;
   return (
-    <section data-cms-block="categoryField" data-tone="ink" className="relative bg-k-sage pt-[140px] pb-[88px]">
+    <Section block="categoryField" surface={surface} size="small">
       <Container>
-        <div className="grid grid-cols-12 gap-x-6 gap-y-14">
+        {(heading || cta) && (
+          <Reveal className="mb-12 flex flex-col items-center gap-5 text-center">
+            {heading && (
+              <h2 className="flex flex-col items-center gap-2.5">
+                <span className="type-banner">{heading.lead}</span>
+                {/* The comma the visual split drops is kept for screen readers. */}
+                {heading.rest && (
+                  <>
+                    <span className="sr-only">, </span>
+                    <span className="type-banner-sub">{heading.rest}</span>
+                  </>
+                )}
+              </h2>
+            )}
+            {cta && <TextLink href={cta.href}>{cta.label}</TextLink>}
+          </Reveal>
+        )}
+        <ul className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-4 lg:gap-[30px]">
           {tiles?.map((c, i) => (
-            <Lift
+            <Reveal
+              as="li"
               key={c._key}
-              href={`/menu#${c.category}`}
-              y={-8}
-              rotate={i % 2 ? 1.5 : -1.5}
-              className="col-span-6 flex flex-col items-center gap-5 md:col-span-3"
+              delay={(i % 4) * 70}
+              className="group/card relative overflow-hidden rounded-[4px] border-l-[7px]"
+              style={{ borderColor: toneFill(categoryTone(c.category)) }}
             >
-              <div className="w-[min(100%,240px)]">
-                <Plate media={c.image} alt="" disc={palette[categoryTone(c.category)]} sizes="240px" />
-              </div>
-              <span className="text-center font-headline text-[clamp(20px,2vw,28px)] uppercase tracking-[0.03em] text-k-cream">
+              {/* The label over it names the tile, so the photo is decorative. */}
+              <Photo
+                media={c.image}
+                alt=""
+                ratio="4/5"
+                sizes="(min-width: 1280px) 280px, (min-width: 768px) 22vw, 45vw"
+                className="rounded-none!"
+              />
+              {/* Dark foot so the white label keeps its contrast on any photo. */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-k-ink/85 via-k-ink/55 via-35% to-transparent"
+              />
+              <SmartLink
+                href={`/menu#${c.category}`}
+                // The tile clips an outside ring, so focus draws inside it: white between two dark bands.
+                className="type-caps absolute inset-0 flex items-end gap-2 px-4 pb-5 text-[13px]! text-white focus-visible:shadow-[inset_0_0_0_6px_var(--color-k-ink)] focus-visible:outline-white focus-visible:-outline-offset-4 sm:text-[17px]!"
+              >
                 {c.label}
-              </span>
-            </Lift>
+                <Chevron className="mb-[0.22em] transition-transform duration-[250ms] group-hover/card:translate-x-[3px]" />
+              </SmartLink>
+            </Reveal>
           ))}
-        </div>
-        <div className="mt-16 flex flex-col items-center gap-6 text-center">
-          {tagline && (
-            <div className="font-body text-[clamp(24px,3vw,40px)] font-semibold italic text-balance text-k-cream">
-              {tagline}
-            </div>
-          )}
-          {cta && (
-            <Button href={cta.href} tone="black" ink="tan" arrow>
-              {cta.label}
-            </Button>
-          )}
-        </div>
+        </ul>
       </Container>
-    </section>
+    </Section>
   );
 }

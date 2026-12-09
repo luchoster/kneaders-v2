@@ -33,6 +33,8 @@ export interface Cta {
   _type?: "cta";
   label: string;
   href: string;
+  /** Open the link in a new browser tab. */
+  newTab?: boolean | null;
 }
 
 /** A headline split in two so each half can carry its own brand tone. */
@@ -95,10 +97,44 @@ export interface PortableTextSpan {
 export interface PortableTextBlock {
   _type: "block";
   _key: string;
-  style: "normal" | "h3" | "blockquote" | "lede";
+  style: "normal" | "h2" | "h3" | "blockquote" | "lede";
+  listItem?: "bullet" | "number";
+  level?: number;
   markDefs: unknown[];
   children: PortableTextSpan[];
 }
+
+/** Blocks a blog post's body can hold besides text. */
+export interface ArticleImageBlock {
+  _type: "articleImage";
+  _key: string;
+  image: Media;
+  caption?: string;
+}
+export interface IngredientListBlock {
+  _type: "ingredientList";
+  _key: string;
+  title?: string;
+  items: string[];
+}
+export interface StepListBlock {
+  _type: "stepList";
+  _key: string;
+  title?: string;
+  steps: string[];
+}
+export interface VideoEmbedBlock {
+  _type: "videoEmbed";
+  _key: string;
+  url: string;
+  title: string;
+}
+export type ArticleBlock =
+  | PortableTextBlock
+  | ArticleImageBlock
+  | IngredientListBlock
+  | StepListBlock
+  | VideoEmbedBlock;
 
 export interface PostDocument {
   _id: string;
@@ -112,7 +148,7 @@ export interface PostDocument {
   authorRole?: string;
   excerpt: string;
   image: Media;
-  body?: PortableTextBlock[];
+  body?: ArticleBlock[];
 }
 
 /** Post shape after the GROQ projection (slug flattened). */
@@ -121,16 +157,16 @@ export interface PostCard {
   title: string;
   slug: string;
   tag: string;
-  readTime: string;
+  readTime?: string;
   publishedAt: string;
-  author: string;
+  author?: string;
   authorRole?: string;
-  excerpt: string;
+  excerpt?: string;
   image: Media;
 }
 
 export interface PostDetail extends PostCard {
-  body?: PortableTextBlock[];
+  body?: ArticleBlock[];
   related: PostCard[];
 }
 
@@ -172,10 +208,29 @@ export interface MenuCategory {
   items: Keyed<MenuItem>[];
 }
 
-export interface NavLink {
+export interface NavLink extends Cta {
   key: string;
-  label: string;
-  href: string;
+}
+
+/**
+ * A link in the top strip or beside the navigation. Editors choose how each one
+ * looks, so "Order Now", "Rewards" or "Online Shop" are content, not fixed slots.
+ */
+export interface HeaderLink extends Cta {
+  /** A plain text link (default) or a filled pill button. */
+  style?: "link" | "button";
+  /** For buttons: green (default), dark, or a light outline. */
+  buttonColor?: "green" | "dark" | "light";
+  icon?: "none" | "bag" | "utensils" | "gift" | "star" | "heart" | "pin" | "mail";
+  /** Adds the small "leaves this site" arrow. */
+  externalArrow?: boolean;
+}
+
+export type SocialNetwork = "instagram" | "tiktok" | "facebook" | "youtube" | "pinterest" | "x";
+
+export interface SocialProfile {
+  network: SocialNetwork;
+  url: string;
 }
 
 export interface FooterColumn {
@@ -231,8 +286,16 @@ export interface SiteSettings {
   business?: BusinessInfo;
   announcements: string[];
   navLinks: Keyed<NavLink>[];
+  /** Links and buttons on the right of the top strip. */
+  topBarLinks?: Keyed<HeaderLink>[] | null;
+  /** Links and buttons to the right of the navigation. */
+  headerLinks?: Keyed<HeaderLink>[] | null;
+  /** Social profiles shown as logo icons in the header. */
+  socialLinks?: Keyed<SocialProfile>[] | null;
+  /** @deprecated Replaced by `headerLinks`; no longer rendered. */
   rewardsLink?: Cta;
-  orderCta: Cta;
+  /** @deprecated Replaced by `headerLinks`; no longer rendered. */
+  orderCta?: Cta;
   footer: {
     tagline: string[];
     newsletterHeading: string;

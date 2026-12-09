@@ -1,41 +1,55 @@
 import type { Keyed, PillBandSection } from "@kneaders/content";
 import { Button } from "../ui/button";
 import { Container } from "../ui/container";
-import { Sticker } from "../ui/sticker";
+import { Reveal } from "../ui/reveal";
+import { Section, type Surface } from "../ui/section";
 
-/** Home 02 — harvest-gold pill that overlaps down into the next (category) field. */
-export function PillBand({ kicker, title, body, cta, sticker }: Keyed<PillBandSection>) {
+/**
+ * A centered callout (home "Rewards"): a condensed kicker over the sage banner
+ * title, the copy beside a trophy mark, and one button.
+ */
+export function PillBand({ kicker, title, body, cta, surface }: Keyed<PillBandSection> & { surface?: Surface }) {
   return (
-    <section data-cms-block="pillBand" className="relative z-[2] bg-k-cream">
-      <Container className="-mt-6 translate-y-14">
-        <div className="grid grid-cols-12 items-center gap-6 rounded-[64px] bg-k-gold px-[clamp(28px,5vw,64px)] py-[clamp(28px,4vw,48px)] shadow-[0_12px_40px_rgba(35,31,32,0.14)]">
-          <div className="col-span-12 flex flex-col gap-1 md:col-span-5">
-            {kicker && (
-              <span className="font-condensed text-sm font-semibold uppercase tracking-[0.22em] text-k-maroon">
-                {kicker}
-              </span>
-            )}
-            <span className="font-headline text-[clamp(40px,4.6vw,68px)] uppercase leading-[0.95] tracking-[-0.01em] text-k-black">
-              {title}
-            </span>
-          </div>
-          <div className="col-span-12 md:col-span-4">
-            {body && <p className="font-body text-base leading-normal text-pretty text-k-black">{body}</p>}
-          </div>
-          <div className="col-span-12 flex flex-wrap items-center gap-4 md:col-span-3 md:justify-end">
-            {cta && (
-              <Button href={cta.href} tone="black" ink="tan">
-                {cta.label}
-              </Button>
-            )}
-            {sticker && (
-              <Sticker tone={sticker.tone ?? "red"} textTone={sticker.textTone ?? "tan"} rotate={7}>
-                {sticker.text}
-              </Sticker>
-            )}
-          </div>
-        </div>
+    <Section block="pillBand" surface={surface} size="small">
+      <Container>
+        <Reveal className="flex flex-col items-center text-center">
+          <h2 className="flex flex-col items-center gap-1">
+            {kicker && <span className="type-banner-sub">{kicker} </span>}
+            <span className="type-banner text-k-sage-bright">{title}</span>
+          </h2>
+          {body && (
+            <div className="mt-7 flex items-center gap-6 text-left sm:gap-8">
+              <Trophy />
+              <span aria-hidden className="h-[72px] w-px shrink-0 bg-k-sage-bright" />
+              <p className="type-lede max-w-[560px] text-k-ink">{body}</p>
+            </div>
+          )}
+          {cta && (
+            <Button href={cta.href} className="mt-7">
+              {cta.label}
+            </Button>
+          )}
+        </Reveal>
       </Container>
-    </section>
+    </Section>
+  );
+}
+
+function Trophy() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 56 52"
+      className="h-[50px] w-[54px] shrink-0 text-k-sage-bright"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M15 4h26v13a13 13 0 0 1-26 0V4Z" />
+      <path d="M15 8H4v4a10 10 0 0 0 11.6 9.9M41 8h11v4a10 10 0 0 1-11.6 9.9" />
+      <path d="M28 30v17M17 48h22" />
+    </svg>
   );
 }

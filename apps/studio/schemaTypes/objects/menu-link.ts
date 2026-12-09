@@ -55,6 +55,13 @@ export const menuLinkFields = [
         .custom((value, ctx) => (isExternal(ctx) && !value ? "Enter a URL" : true)),
   }),
   defineField({
+    name: "newTab",
+    title: "Open in a new tab",
+    type: "boolean",
+    initialValue: false,
+    description: "Leave off for pages on this site. Screen-reader users are told when a link opens a new tab.",
+  }),
+  defineField({
     name: "href",
     title: "Old link (plain text)",
     type: "string",

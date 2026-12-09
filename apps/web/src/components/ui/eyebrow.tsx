@@ -1,21 +1,17 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
-/** Menu-board category label on a filled brand block (`.hl-eyebrow`). */
+/** Small uppercase label above a heading: plain rust text, no fill. */
 export function Eyebrow({
   children,
-  onDark = false,
   className = "",
+  style,
 }: {
   children: ReactNode;
-  onDark?: boolean;
   className?: string;
+  style?: CSSProperties;
 }) {
   return (
-    <span
-      className={`inline-flex w-fit items-center rounded-[2px] px-2.5 pt-[5px] pb-1 font-condensed text-xs font-medium uppercase tracking-[0.18em] ${
-        onDark ? "bg-k-gold text-k-black" : "bg-k-red text-k-tan"
-      } ${className}`}
-    >
+    <span className={`type-eyebrow ${className}`} style={style}>
       {children}
     </span>
   );

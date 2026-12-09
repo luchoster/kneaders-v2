@@ -35,8 +35,14 @@ export const siteSettings: SiteSettings = {
     { key: "story", label: "Our Story", href: "/our-story" },
     { key: "contact", label: "Contact", href: "/contact" },
   ]),
-  rewardsLink: { _type: "cta", label: "Rewards", href: "#rewards" },
-  orderCta: { _type: "cta", label: "Order Now", href: "/menu" },
+  topBarLinks: keyed("topbar", [
+    { label: "Contact & Feedback", href: "/contact", style: "link" as const },
+  ]),
+  headerLinks: keyed("header", [
+    { label: "Rewards", href: "#rewards", style: "link" as const },
+    { label: "Order Now", href: "/menu", style: "button" as const },
+  ]),
+  socialLinks: [],
   footer: {
     tagline: ["From our", "hearth to", "your table."],
     newsletterHeading: "Stay in the warm",

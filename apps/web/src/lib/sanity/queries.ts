@@ -49,12 +49,18 @@ const LINK_HREF = /* groq */ `coalesce(
   href
 )`;
 
-const MENU_LINK = /* groq */ `_key, label, "href": ${LINK_HREF}`;
+const MENU_LINK = /* groq */ `_key, label, "href": ${LINK_HREF}, newTab`;
+
+/** A header link: a menu link plus how the editor wants it to look. */
+const HEADER_LINK = /* groq */ `${MENU_LINK}, style, buttonColor, icon, externalArrow`;
 
 export const SETTINGS_QUERY = /* groq */ `
 *[_type == "siteSettings"][0]{
   ...,
   "navLinks": navLinks[]{ key, ${MENU_LINK} },
+  "topBarLinks": topBarLinks[]{ ${HEADER_LINK} },
+  "headerLinks": headerLinks[]{ ${HEADER_LINK} },
+  "socialLinks": socialLinks[]{ _key, network, url },
   "rewardsLink": rewardsLink{ ${MENU_LINK} },
   "orderCta": orderCta{ ${MENU_LINK} },
   footer{
@@ -71,3 +77,9 @@ export const POST_QUERY = /* groq */ `
 }`;
 
 export const POST_SLUGS_QUERY = /* groq */ `*[_type == "post" && defined(slug.current)].slug.current`;
+
+/** The page editors built the blog archive on: the first page holding a "post grid" section. */
+export const BLOG_INDEX_QUERY = /* groq */ `
+*[_type == "page" && defined(slug.current) && "postGrid" in sections[]._type] | order(_createdAt asc)[0]{
+  "path": "/" + slug.current, navKey, title
+}`;

@@ -11,19 +11,29 @@ export function SmartLink({
   href,
   className,
   children,
+  newTab,
   ...props
 }: {
   href: string;
   className?: string;
   children?: ReactNode;
+  /** Open in a new tab; screen readers are told so. */
+  newTab?: boolean | null;
   target?: string;
   rel?: string;
+  onPress?: () => void;
   "aria-label"?: string;
   "aria-current"?: "page" | undefined;
 }) {
   return (
-    <Link href={href} className={className} {...props}>
+    <Link
+      href={href}
+      className={className}
+      {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...props}
+    >
       {children}
+      {newTab && <span className="sr-only"> (opens in a new tab)</span>}
     </Link>
   );
 }

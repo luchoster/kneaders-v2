@@ -1,7 +1,7 @@
 import type { MenuCategoryDocument } from "../types";
 import { keyed, unsplash } from "./helpers";
 
-/** Generated from design/project/shared/data.js (itemsByCategory). */
+/** Seed menu, generated from the original design handoff's item data. */
 export const menuCategories: MenuCategoryDocument[] = [
   {
     _id: "menuCategory-breakfast",

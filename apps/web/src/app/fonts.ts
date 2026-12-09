@@ -1,23 +1,14 @@
 import localFont from "next/font/local";
 
-/*
- * Official brand fonts per the kdrs Simple Style Guide (self-hosted, licensed files), served as
- * WOFF2 generated from the originals — see src/fonts/README.md. Every declared file is preloaded on
- * every page, so only the weights the site actually uses are declared.
- */
+/* Official brand fonts per the kdrs Simple Style Guide (self-hosted, licensed files). */
 
-/** Amnesia Distressed — page headlines, ALL CAPS. */
-export const amnesia = localFont({
-  src: "../fonts/Amnesia-Distressed.woff2",
-  variable: "--font-amnesia",
-  weight: "400",
-  display: "swap",
-});
-
-/** Archer Pro — sub-headlines / display (nav, buttons, card titles). */
+/** Archer Pro — headings, prices and pull quotes (Light 300 for H1/H2). */
 export const archer = localFont({
   src: [
+    { path: "../fonts/ArcherLightPro.otf", weight: "300", style: "normal" },
+    { path: "../fonts/ArcherLightItalPro.otf", weight: "300", style: "italic" },
     { path: "../fonts/ArcherBookPro.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/ArcherBookItalPro.otf", weight: "400", style: "italic" },
     { path: "../fonts/ArcherMediumPro.woff2", weight: "500", style: "normal" },
     { path: "../fonts/ArcherSemiboldPro.woff2", weight: "600", style: "normal" },
     { path: "../fonts/ArcherBoldPro.woff2", weight: "700", style: "normal" },
@@ -26,7 +17,7 @@ export const archer = localFont({
   display: "swap",
 });
 
-/** Arvo — the guide's web fallback for Archer Pro. Only fetched if Archer can't render a glyph. */
+/** Arvo — the guide's web fallback for Archer Pro. */
 export const arvo = localFont({
   src: [
     { path: "../fonts/Arvo-Regular.woff2", weight: "400", style: "normal" },
@@ -34,18 +25,21 @@ export const arvo = localFont({
   ],
   variable: "--font-arvo",
   display: "swap",
+  // The guide's fallback for Archer: only fetched if Archer can't render a glyph.
   preload: false,
 });
 
 /** Barlow — body copy. */
 export const barlow = localFont({
   src: [
+    { path: "../fonts/Barlow-Light.ttf", weight: "300", style: "normal" },
     { path: "../fonts/Barlow-Regular.woff2", weight: "400", style: "normal" },
     { path: "../fonts/Barlow-Italic.woff2", weight: "400", style: "italic" },
     { path: "../fonts/Barlow-Medium.woff2", weight: "500", style: "normal" },
     { path: "../fonts/Barlow-SemiBold.woff2", weight: "600", style: "normal" },
     { path: "../fonts/Barlow-SemiBoldItalic.woff2", weight: "600", style: "italic" },
     { path: "../fonts/Barlow-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/Barlow-ExtraBold.ttf", weight: "800", style: "normal" },
   ],
   variable: "--font-barlow",
   display: "swap",
@@ -64,6 +58,13 @@ export const barlowCondensed = localFont({
   display: "swap",
 });
 
-export const fontVariables = [amnesia, archer, arvo, barlow, barlowCondensed]
+/** Amnesia Distressed — the style guide's stamp face, used only for filled tags. */
+export const amnesia = localFont({
+  src: [{ path: "../fonts/Amnesia-Distressed.woff2", weight: "400", style: "normal" }],
+  variable: "--font-amnesia",
+  display: "swap",
+});
+
+export const fontVariables = [archer, arvo, barlow, barlowCondensed, amnesia]
   .map((f) => f.variable)
   .join(" ");

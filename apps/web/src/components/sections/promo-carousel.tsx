@@ -1,17 +1,29 @@
 "use client";
 
-import { AnimatePresence, m } from "motion/react";
 import { useEffect, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import { categoryTone, palette, type Keyed, type PromoCarouselSection } from "@kneaders/content";
+import { categoryTone, type Keyed, type PromoCarouselSection } from "@kneaders/content";
 import { Button } from "../ui/button";
 import { Container } from "../ui/container";
-import { Plate } from "../ui/plate";
-import { SplitHeadline } from "../ui/split-headline";
-import { Sticker } from "../ui/sticker";
+import { Headline, headlineText } from "../ui/headline";
+import { Photo } from "../ui/photo";
+import { Section, type Surface } from "../ui/section";
+import { Tag } from "../ui/tag";
 
-/** Home 01 — rotating promo banner: squircle hero plate + sticker, two-tone headline. */
-export function PromoCarousel({ slides, intervalSeconds = 6.5 }: Keyed<PromoCarouselSection>) {
+/**
+ * Home hero — one full-bleed photograph per slide, with the tag, headline,
+ * copy and button in white on a dark scrim down the left. With several slides it
+ * cross-fades between them; the slides share one grid cell, so the hero keeps
+ * the height of its tallest slide and nothing below it moves. On phones the
+ * photo sits above the text, which stays on the dark ground.
+ *
+ * The tag and button take the color of the slide's menu category.
+ */
+export function PromoCarousel({
+  slides,
+  intervalSeconds = 6.5,
+  surface,
+}: Keyed<PromoCarouselSection> & { surface?: Surface }) {
   const [i, setI] = useState(0);
   const count = slides?.length ?? 0;
   // WCAG 2.2.2: auto-rotation stops while the pointer or keyboard focus is inside,
@@ -34,101 +46,104 @@ export function PromoCarousel({ slides, intervalSeconds = 6.5 }: Keyed<PromoCaro
   }, [count, intervalSeconds, paused, reduceMotion]);
 
   if (!count) return null;
-  const s = slides[i % count];
+  const current = i % count;
+  const fade = "transition-[opacity,visibility] duration-700 ease-out";
 
   return (
-    <section
-      data-cms-block="promoCarousel"
+    <Section
+      block="promoCarousel"
+      surface={surface}
+      size="none"
+      // Dark ground: the focus ring turns white here, since brick red is under 3:1 on it.
+      className="overflow-hidden bg-k-ink! [&_:focus-visible]:outline-white"
       aria-roledescription="carousel"
       aria-label="Featured promotions"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative overflow-hidden bg-k-cream"
     >
-      <Container>
-        <div className="grid grid-cols-12 items-center gap-x-4 gap-y-8 md:gap-x-8 pt-14 pb-[72px]">
-          <div className="order-2 col-span-12 md:order-1 md:col-span-5">
-            {/* initial={false}: the first slide is the page's LCP content, so it is server-rendered visible
-                instead of waiting for hydration to fade in; slide changes still animate. */}
-            <AnimatePresence mode="wait" initial={false}>
-              <m.div
-                key={s._key}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${i + 1} of ${count}`}
-                aria-live={paused || reduceMotion ? "polite" : "off"}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.45, ease: "easeOut" }}
-                className="flex flex-col items-start gap-5"
-              >
-                {s.eyebrow && (
-                  <span className="font-condensed text-sm font-semibold italic uppercase tracking-[0.2em] text-k-rust">
-                    {s.eyebrow}
-                  </span>
-                )}
-                <h1 className="font-headline text-[clamp(52px,6.6vw,110px)] font-normal uppercase leading-[0.92] tracking-[0.01em]">
-                  <SplitHeadline headline={{ stacked: true, ...s.headline }} leadTone="red" restTone="black" />
-                </h1>
-                {s.body && (
-                  <p className="max-w-[400px] font-body text-lg leading-normal text-pretty text-k-maroon">{s.body}</p>
-                )}
-                {s.cta && (
-                  <Button href={s.cta.href} tone="black" ink="tan" arrow>
-                    {s.cta.label}
-                  </Button>
-                )}
-              </m.div>
-            </AnimatePresence>
-            {count > 1 && (
-              <div role="group" aria-label="Choose slide" className="mt-8 flex gap-2">
-                {slides.map((x, j) => (
-                  <AriaButton
-                    key={x._key}
-                    onPress={() => setI(j)}
-                    aria-label={`Slide ${j + 1} of ${count}`}
-                    aria-current={j === i ? "true" : undefined}
-                    // hit-area: 44px-tall touch target around the 10px dot, no layout change.
-                    className={`hit-area relative h-2.5 cursor-pointer rounded-full transition-[width,background-color] duration-300 [--hit-x:4px] [--hit-y:17px] ${
-                      j === i ? "w-7 bg-k-red" : "w-2.5 bg-k-tan-deep"
+      {/* The photographs: a 3:2 strip on phones, the whole hero from 768px. */}
+      <div className="relative max-md:aspect-[3/2] md:absolute md:inset-0">
+        {slides.map((s, j) => (
+          <div
+            key={s._key}
+            aria-hidden={j !== current}
+            className={`absolute inset-0 ${fade} ${j === current ? "visible opacity-100" : "invisible opacity-0"}`}
+          >
+            <Photo
+              media={s.image}
+              alt={s.image?.alt || headlineText(s.headline)}
+              eager={j === 0}
+              sizes="100vw"
+              className="aspect-auto! h-full rounded-none!"
+            />
+          </div>
+        ))}
+        {/* Dark scrim: nearly solid behind the text, clear by the middle of the photo. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgb(35_31_32/0.94)_0%,rgb(35_31_32/0.9)_30%,rgb(35_31_32/0.7)_44%,rgb(35_31_32/0)_64%)] md:block"
+        />
+      </div>
+      <Container className="relative flex items-center py-12 md:min-h-[clamp(460px,52vw,880px)] md:py-20">
+        <div className="reveal-now w-full md:max-w-[38%] lg:max-w-[440px]">
+          <div className="grid" aria-live={paused || reduceMotion ? "polite" : "off"}>
+            {slides.map((s, j) => {
+              const active = j === current;
+              // One <h1> per page: only the slide on show carries it.
+              const Title = active ? "h1" : "p";
+              const tone = categoryTone(s.category);
+              return (
+                <div
+                  key={s._key}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${j + 1} of ${count}`}
+                  inert={!active}
+                  className={`col-start-1 row-start-1 flex flex-col items-start ${fade} ${
+                    active ? "visible opacity-100" : "invisible opacity-0"
+                  }`}
+                >
+                  {s.eyebrow && (
+                    <Tag tone={tone} className="mb-6">
+                      {s.eyebrow}
+                    </Tag>
+                  )}
+                  <Title className="type-h1 text-white!">
+                    <Headline headline={s.headline} />
+                  </Title>
+                  {s.body && <p className="type-lede mt-8 text-white!">{s.body}</p>}
+                  {s.cta && (
+                    <Button href={s.cta.href} tone={tone} className="mt-8">
+                      {s.cta.label}
+                    </Button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {count > 1 && (
+            <div role="group" aria-label="Choose slide" className="mt-7 -ml-2 flex">
+              {slides.map((x, j) => (
+                <AriaButton
+                  key={x._key}
+                  onPress={() => setI(j)}
+                  aria-label={`Slide ${j + 1} of ${count}`}
+                  aria-current={j === current ? "true" : undefined}
+                  className="group/dot flex size-6 cursor-pointer items-center justify-center"
+                >
+                  <span
+                    className={`h-1.5 rounded-full transition-[width,background-color] duration-300 ${
+                      j === current ? "w-5 bg-white" : "w-1.5 bg-white/65 group-hover/dot:bg-white"
                     }`}
                   />
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="relative order-1 col-span-12 md:order-2 md:col-span-7">
-            <AnimatePresence mode="wait" initial={false}>
-              <m.div
-                key={s._key}
-                initial={{ opacity: 0, scale: 0.96, rotate: 2 }}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className="relative ml-auto w-[min(100%,540px)]"
-              >
-                <Plate
-                  media={s.image}
-                  alt={s.image?.alt || [s.headline.lead, s.headline.rest].filter(Boolean).join(" ")}
-                  disc={palette[categoryTone(s.category)]}
-                  eager
-                  sizes="(min-width: 768px) 540px, 100vw"
-                />
-                {s.sticker && (
-                  <div className="absolute right-[18px] bottom-[38px]">
-                    <Sticker tone={s.sticker.tone ?? "gold"} textTone={s.sticker.textTone} rotate={-8}>
-                      {s.sticker.text}
-                    </Sticker>
-                  </div>
-                )}
-              </m.div>
-            </AnimatePresence>
-          </div>
+                </AriaButton>
+              ))}
+            </div>
+          )}
         </div>
       </Container>
-    </section>
+    </Section>
   );
 }

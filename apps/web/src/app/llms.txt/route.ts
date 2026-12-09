@@ -7,7 +7,7 @@ const label = (slug: string) => slug.replace(/-/g, " ").replace(/^./, (c) => c.t
 
 export async function GET() {
   const [settings, slugs] = await Promise.all([getSettings(), getPageSlugs()]);
-  const pages = [...new Set([...slugs.filter((s) => s !== "home"), "journal"])];
+  const pages = slugs.filter((s) => s !== "home");
   const body = [
     `# ${settings.title}`,
     "",

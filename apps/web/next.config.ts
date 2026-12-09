@@ -12,6 +12,8 @@ const csp = [
   "font-src 'self' data:",
   "connect-src 'self' https://*.sanity.io https://*.api.sanity.io",
   "media-src 'self' https://cdn.sanity.io",
+  // Recipe videos in blog posts are YouTube embeds (privacy-enhanced domain).
+  "frame-src 'self' https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -29,6 +31,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@kneaders/content"],
+  // Articles moved from /journal to /blog (the address the old site used).
+  redirects: async () => [
+    { source: "/journal", destination: "/blog", permanent: true },
+    { source: "/journal/:slug", destination: "/blog/:slug", permanent: true },
+  ],
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
