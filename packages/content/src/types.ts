@@ -298,6 +298,8 @@ export interface SiteSettings {
   orderCta?: Cta;
   footer: {
     tagline: string[];
+    /** Footer newsletter signup is shown unless this is explicitly `false`. */
+    showNewsletter?: boolean | null;
     newsletterHeading: string;
     newsletterBody: string;
     newsletterPlaceholder?: string;

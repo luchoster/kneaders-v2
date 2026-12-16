@@ -16,11 +16,13 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             {f.tagline?.length > 0 && (
               <p className="type-quote text-[clamp(22px,2vw,28px)]">{f.tagline.join(" ")}</p>
             )}
-            <div className="flex w-full max-w-[420px] flex-col gap-3">
-              {f.newsletterHeading && <span className="type-eyebrow text-k-ink-3">{f.newsletterHeading}</span>}
-              {f.newsletterBody && <p className="type-small">{f.newsletterBody}</p>}
-              <NewsletterForm placeholder={f.newsletterPlaceholder} variant="ink" />
-            </div>
+            {f.showNewsletter !== false && (
+              <div className="flex w-full max-w-[420px] flex-col gap-3">
+                {f.newsletterHeading && <span className="type-eyebrow text-k-ink-3">{f.newsletterHeading}</span>}
+                {f.newsletterBody && <p className="type-small">{f.newsletterBody}</p>}
+                <NewsletterForm placeholder={f.newsletterPlaceholder} variant="ink" />
+              </div>
+            )}
           </div>
           <div className="col-span-12 grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-6 md:col-start-7">
             {f.columns.map((col) => (

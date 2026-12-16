@@ -238,9 +238,16 @@ export const siteSettings = defineType({
       group: "footer",
       fields: [
         defineField({ name: "tagline", type: "array", of: [defineArrayMember({ type: "string" })], description: "One line per entry." }),
-        defineField({ name: "newsletterHeading", type: "string" }),
-        defineField({ name: "newsletterBody", type: "text", rows: 2 }),
-        defineField({ name: "newsletterPlaceholder", type: "string" }),
+        defineField({
+          name: "showNewsletter",
+          title: "Show newsletter signup",
+          type: "boolean",
+          description: "Turn off to hide the newsletter heading, text and email field in the footer on every page.",
+          initialValue: true,
+        }),
+        defineField({ name: "newsletterHeading", type: "string", hidden: ({ parent }) => parent?.showNewsletter === false }),
+        defineField({ name: "newsletterBody", type: "text", rows: 2, hidden: ({ parent }) => parent?.showNewsletter === false }),
+        defineField({ name: "newsletterPlaceholder", type: "string", hidden: ({ parent }) => parent?.showNewsletter === false }),
         defineField({
           name: "columns",
           type: "array",
