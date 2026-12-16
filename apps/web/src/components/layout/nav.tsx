@@ -80,7 +80,7 @@ export function Nav({
           : "border-transparent bg-k-bg"
       }`}
     >
-      <Container className="flex h-(--k-header-h) items-center justify-between gap-6">
+      <Container className="flex h-(--k-header-h) items-center justify-between gap-6 px-0">
         <Wordmark height={96} />
         <nav
           className="hidden items-center gap-7 min-[1200px]:flex xl:gap-10"
