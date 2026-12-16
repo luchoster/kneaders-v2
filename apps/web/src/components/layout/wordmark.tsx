@@ -9,7 +9,7 @@ export function Wordmark({ href = "/", height = 38 }: { href?: string; height?: 
     <Image
       src="/kneaders-logo.png"
       // Inside the home link, the link's aria-label names it, so the image is decorative.
-      alt={href ? "" : "Kneaders Bakery & Café"}
+      alt={href ? "" : "Kneaders Bakery & Cafe"}
       width={250}
       height={104}
       loading="eager"
@@ -19,7 +19,7 @@ export function Wordmark({ href = "/", height = 38 }: { href?: string; height?: 
   );
   if (!href) return img;
   return (
-    <Link href={href} className="inline-flex items-center" aria-label="Kneaders Bakery & Café — home">
+    <Link href={href} className="inline-flex items-center" aria-label="Kneaders Bakery & Cafe — home">
       {img}
     </Link>
   );

@@ -81,7 +81,7 @@ export function Nav({
       }`}
     >
       <Container className="flex h-(--k-header-h) items-center justify-between gap-6">
-        <Wordmark height={56} />
+        <Wordmark height={96} />
         <nav
           className="hidden items-center gap-7 min-[1200px]:flex xl:gap-10"
           aria-label="Primary"
