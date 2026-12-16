@@ -26,7 +26,7 @@ export function TopBar({
   const from = ["flex", "hidden xl:flex"];
   return (
     <div className="bg-k-sage font-body text-[13.5px] leading-[1.5] font-medium tracking-[0.01em] text-white">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-2 items-center gap-x-6 px-(--k-gutter) lg:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-2 items-center gap-x-6 lg:grid-cols-[1fr_auto_1fr]">
         {shown.length > 0 && (
           <div
             role="region"
