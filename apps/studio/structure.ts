@@ -6,9 +6,10 @@ import { HomeIcon } from "@sanity/icons/Home";
 import { InlineIcon } from "@sanity/icons/Inline";
 import { MenuIcon } from "@sanity/icons/Menu";
 import { TagIcon } from "@sanity/icons/Tag";
+import { WarningOutlineIcon } from "@sanity/icons/WarningOutline";
 import type { StructureResolver } from "sanity/structure";
 
-export const structure: StructureResolver = (S) =>
+export const structure: StructureResolver = (S, context) =>
   S.list()
     .title("Content")
     .items([
@@ -53,9 +54,45 @@ export const structure: StructureResolver = (S) =>
       S.listItem()
         .title("Form submissions")
         .icon(EnvelopeIcon)
-        .child(
-          S.documentTypeList("formSubmission")
+        .child(async () => {
+          // One folder per form that has received anything, named as the form is named on its page.
+          const forms = await context
+            .getClient({ apiVersion: "2026-09-01" })
+            .fetch<{ formId: string; formName?: string }[]>(
+              `array::unique(*[_type == "formSubmission" && defined(formId)].formId)[]{
+                "formId": @,
+                "formName": *[_type == "formSubmission" && formId == ^ && defined(formName)] | order(submittedAt desc)[0].formName
+              }`,
+            )
+            .catch(() => []);
+          const newest = [{ field: "submittedAt", direction: "desc" as const }];
+          const submissions = (title: string, filter: string, params: Record<string, string> = {}) =>
+            S.documentList()
+              .title(title)
+              .schemaType("formSubmission")
+              .apiVersion("2026-09-01")
+              .filter(`_type == "formSubmission" && ${filter}`)
+              .params(params)
+              .defaultOrdering(newest);
+          return S.list()
             .title("Form submissions")
-            .defaultOrdering([{ field: "submittedAt", direction: "desc" }]),
-        ),
+            .items([
+              S.listItem().title("New").icon(EnvelopeIcon).child(submissions("New", `status == "new"`)),
+              S.listItem().title("All submissions").icon(EnvelopeIcon).child(submissions("All submissions", "true")),
+              S.listItem()
+                .title("Email not delivered")
+                .icon(WarningOutlineIcon)
+                .child(submissions("Email not delivered", `emailStatus in ["failed", "notConfigured"]`)),
+              S.divider(),
+              ...forms
+                .sort((a, b) => (a.formName || a.formId).localeCompare(b.formName || b.formId))
+                .map((form) =>
+                  S.listItem()
+                    .id(`form-${form.formId}`)
+                    .title(form.formName || form.formId)
+                    .icon(DocumentTextIcon)
+                    .child(submissions(form.formName || form.formId, "formId == $formId", { formId: form.formId })),
+                ),
+            ]);
+        }),
     ]);

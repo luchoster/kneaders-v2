@@ -1,3 +1,4 @@
+import { feedbackForm } from "./feedback-form";
 import type { HomePageDocument, PageDocument, KeyedSection, Section } from "../types";
 import { keyed, ticket, unsplash } from "./helpers";
 
@@ -427,32 +428,7 @@ const contact: PageDocument = {
         { title: "Join the bench", body: "Bakers, baristas, morning people.", email: "careers@kneaders.com", phone: "(801) 555-0163", tone: "red", textTone: "tan", sticker: "We're hiring" },
       ]),
     },
-    {
-      _type: "formSection",
-      background: "cream",
-      formId: "contact",
-      headline: { lead: "Or write it", leadTone: "black", rest: "here", restTone: "rust" },
-      body: "We answer within one business day — usually before the second proof.",
-      ticket: ticket("hours-ticket", {
-        title: "Front of house",
-        tag: "Hours",
-        number: "006",
-        steps: [
-          ["M–F", "6:00 AM – 8:00 PM", "Bread out at 5:42, doors at 6"],
-          ["SAT", "7:00 AM – 9:00 PM", "Pastry case fully loaded"],
-          ["SUN", "7:00 AM – 7:00 PM", "Slow morning pace, encouraged"],
-        ],
-        footer: "— all times local to your café —",
-      }),
-      fields: keyed("field", [
-        { name: "name", label: "Name", kind: "text", placeholder: "Frankie Ferrante", width: "half" },
-        { name: "email", label: "Email", kind: "email", placeholder: "you@goodmorning.com", width: "half" },
-        { name: "topic", label: "Topic", kind: "select", width: "full", options: ["Café question", "Catering", "Press", "Careers", "Something else"] },
-        { name: "message", label: "Message", kind: "textarea", placeholder: "Tell us everything. Crust preferences welcome.", width: "full", rows: 5 },
-      ]),
-      submitLabel: "Send message",
-      submitTone: "black",
-    },
+    feedbackForm,
   ]),
 };
 

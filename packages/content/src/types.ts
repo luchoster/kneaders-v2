@@ -477,16 +477,34 @@ export interface TicketFeatureSection {
   ticket: Ticket;
 }
 
+export interface FormOptionGroup {
+  label: string;
+  options: string[];
+}
+
 export interface FormField {
   name: string;
   label: string;
-  kind: "text" | "email" | "tel" | "date" | "number" | "textarea" | "select";
+  kind: "text" | "email" | "tel" | "date" | "number" | "textarea" | "select" | "radio" | "scale";
   placeholder?: string;
+  /** Short helper line under the label. */
+  help?: string;
   width?: "half" | "full";
+  /** Choices for `select` and `radio`. */
   options?: string[];
+  /** `select` only: choices under headings (e.g. stores by state). Used instead of `options`. */
+  optionGroups?: Keyed<FormOptionGroup>[];
   rows?: number;
+  /** Lowest value for `number` and `scale`. */
   min?: number;
+  /** Highest value for `scale`. */
+  max?: number;
+  /** `scale` only: captions under the lowest and highest values. */
+  lowLabel?: string;
+  highLabel?: string;
   required?: boolean;
+  /** Show this field only while another field (by field name) has one of these answers. */
+  showWhen?: { field?: string; values?: string[] } | null;
 }
 
 export interface FormSection {
@@ -494,6 +512,10 @@ export interface FormSection {
   anchorId?: string;
   background?: "tan" | "cream";
   formId: string;
+  /** Plain name used in notification emails and the Studio's submissions list. */
+  formName?: string;
+  /** Addresses that receive each submission. Read on the server only. */
+  notifyEmails?: string[];
   headline: SplitHeadline;
   body?: string;
   contactLine?: string;
@@ -501,6 +523,8 @@ export interface FormSection {
   fields: Keyed<FormField>[];
   submitLabel: string;
   submitTone?: Tone;
+  /** Shown in place of the default thank-you line after a successful submission. */
+  successMessage?: string;
 }
 
 export interface TeamMember {

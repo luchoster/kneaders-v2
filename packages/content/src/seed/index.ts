@@ -2,6 +2,7 @@ export { siteSettings } from "./settings";
 export { posts } from "./posts";
 export { menuCategories } from "./menu";
 export { homePage, pages } from "./pages";
+export { feedbackForm } from "./feedback-form";
 export { keyed, unsplash, ticket, portableText } from "./helpers";
 
 import { siteSettings } from "./settings";

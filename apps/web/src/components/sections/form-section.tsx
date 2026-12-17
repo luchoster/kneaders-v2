@@ -16,6 +16,7 @@ export function FormSection({
   ticket,
   fields,
   submitLabel,
+  successMessage,
   surface,
 }: Keyed<FormSectionData> & { surface?: Surface }) {
   return (
@@ -33,6 +34,7 @@ export function FormSection({
           formId={formId}
           fields={fields}
           submitLabel={submitLabel}
+          successMessage={successMessage}
           className="col-span-12 self-start md:col-span-7 md:col-start-6"
         />
       </Container>
