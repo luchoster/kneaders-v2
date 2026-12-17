@@ -46,6 +46,8 @@ export function Nav({
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   /** The desktop nav link under the pointer or keyboard focus, by `_key`. */
+  // A link is current only when both it and the page name the same key: a page or link without one matches nothing.
+  const isActive = (key?: string | null) => Boolean(active && key && active === key);
   const [pointed, setPointed] = useState<string | null>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -89,7 +91,7 @@ export function Nav({
           onBlur={() => setPointed(null)}
         >
           {navLinks.map((l) => {
-            const isCurrent = active === l.key;
+            const isCurrent = isActive(l.key);
             // One underline for the whole menu: it rests under the current page and glides to
             // whichever link is hovered or focused, then back.
             const underlined = pointed ? pointed === l._key : isCurrent;
@@ -177,7 +179,7 @@ export function Nav({
                     href={l.href}
                     newTab={l.newTab}
                     onPress={() => setOpen(false)}
-                    aria-current={active === l.key ? "page" : undefined}
+                    aria-current={isActive(l.key) ? "page" : undefined}
                     className="type-h4"
                   >
                     {l.label}
